@@ -33,6 +33,8 @@ const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.le
 function createFlake(randomY: boolean): Flake {
   const char = pick(CHARS)
   const isIcon = char === '❄'
+  const isMobile = width < 640
+  const speedScale = isMobile ? 0.85 : 1
   return {
     x: rand(0, width),
     y: randomY ? rand(-20, height) : rand(-30, -8),
@@ -40,8 +42,8 @@ function createFlake(randomY: boolean): Flake {
     color: pick(COLORS),
     opacity: isIcon ? rand(0.18, 0.36) : rand(0.16, 0.45),
     size: isIcon ? rand(11, 14) : rand(10, 15),
-    speedY: isIcon ? rand(14, 24) : rand(18, 40),
-    swayAmp: rand(8, 24),
+    speedY: (isIcon ? rand(14, 24) : rand(18, 40)) * speedScale,
+    swayAmp: rand(8, isMobile ? 16 : 24),
     swayFreq: rand(0.35, 0.85),
     phase: rand(0, Math.PI * 2),
   }
@@ -64,7 +66,9 @@ function resize() {
     ctx.textAlign = 'center'
   }
 
-  const targetCount = Math.min(85, Math.max(32, Math.round((width * height) / 18000)))
+  const minCount = width < 480 ? 22 : 34
+  const maxCount = width < 640 ? 38 : width < 1024 ? 58 : 85
+  const targetCount = Math.min(maxCount, Math.max(minCount, Math.round((width * height) / 18000)))
   if (flakes.length === 0) {
     flakes = Array.from({ length: targetCount }, () => createFlake(true))
   } else if (flakes.length < targetCount) {
@@ -135,6 +139,7 @@ onMounted(() => {
   motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
   resize()
   window.addEventListener('resize', resize, { passive: true })
+  window.addEventListener('orientationchange', resize, { passive: true })
   motionQuery.addEventListener('change', handleMotionChange)
 
   if (motionQuery.matches) {
@@ -147,6 +152,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   stopLoop()
   window.removeEventListener('resize', resize)
+  window.removeEventListener('orientationchange', resize)
   motionQuery?.removeEventListener('change', handleMotionChange)
 })
 </script>

@@ -87,7 +87,7 @@ const rows: TreeRow[] = (() => {
   <div class="flex w-full items-center justify-center overflow-x-auto">
     <pre
       aria-label="ASCII Christmas tree with twinkling lights"
-      class="m-0 text-left font-mono text-[10px] leading-[1.18] tracking-normal whitespace-pre select-none sm:text-xs md:text-sm"
+      class="m-0 text-left font-mono text-[clamp(0.58rem,2.5vw,0.875rem)] leading-[1.18] tracking-normal whitespace-pre select-none"
     ><template v-for="(row, rIdx) in rows" :key="rIdx"><span
       v-for="(cell, cIdx) in row.cells"
       :key="cIdx"
