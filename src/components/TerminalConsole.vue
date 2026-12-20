@@ -2,6 +2,7 @@
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
   BOOT_LINES,
+  COMMAND_ALIASES,
   COMMANDS,
   PROMPT_LABEL,
   QUICK_COMMANDS,
@@ -11,7 +12,6 @@ import {
   SECRET_MISMATCH_LINES,
   SECRET_PROMPT_LABEL,
   UNKNOWN_COMMAND_LINE,
-  type CommandName,
   type LineTone,
   type TerminalLine,
 } from '../data/messages'
@@ -195,10 +195,11 @@ function runCommand(rawInput: string) {
   if (!trimmed) return
 
   const parts = trimmed.split(/\s+/)
-  const cmd = parts[0].toLowerCase()
+  const rawCmd = parts[0].toLowerCase()
+  const cmd = COMMAND_ALIASES[rawCmd]
   const arg = parts.slice(1).join(' ')
 
-  if (cmd === 'clear') {
+  if (cmd === 'clear' && !arg) {
     cancelTyping()
     lines.value = []
     return
@@ -208,7 +209,7 @@ function runCommand(rawInput: string) {
     lines.value.push({
       id: nextId++,
       tone: 'prompt',
-      text: `${PROMPT_LABEL} secret ${maskSecret(arg)}`,
+      text: `${PROMPT_LABEL} ${parts[0]} ${maskSecret(arg)}`,
     })
     scrollToBottom()
     handleSecretAttempt(arg)
@@ -222,8 +223,8 @@ function runCommand(rawInput: string) {
   })
   scrollToBottom()
 
-  if (cmd in COMMANDS && !arg) {
-    const entry = COMMANDS[cmd as Exclude<CommandName, 'clear'>]
+  if (cmd && cmd !== 'clear' && !arg) {
+    const entry = COMMANDS[cmd]
     if (cmd === 'secret') {
       awaitingSecret.value = true
     }
@@ -239,10 +240,10 @@ function handleSubmit() {
   runCommand(value)
 }
 
-function handleChip(cmd: CommandName) {
+function handleChip(label: string) {
   awaitingSecret.value = false
   inputValue.value = ''
-  runCommand(cmd)
+  runCommand(label)
   inputRef.value?.focus()
 }
 
@@ -262,13 +263,16 @@ onBeforeUnmount(() => {
       role="log"
       aria-live="polite"
       aria-label="Terminal output"
-      class="terminal-scroll flex h-[min(15.5rem,38dvh)] flex-col gap-1 overflow-y-auto overscroll-contain pr-1 text-xs leading-relaxed sm:h-[17rem] sm:text-sm"
+      class="terminal-scroll block h-[min(15.5rem,38dvh)] space-y-1.5 overflow-y-auto overscroll-contain pr-1 text-xs leading-relaxed sm:h-[17rem] sm:text-sm"
     >
       <div
         v-for="(line, idx) in lines"
         :key="line.id"
-        class="min-h-[1.25rem] break-words whitespace-pre-wrap"
-        :class="toneClass(line.tone)"
+        class="block w-full leading-relaxed break-words whitespace-pre-wrap"
+        :class="[
+          toneClass(line.tone),
+          line.tone === 'blank' ? 'h-2.5' : 'min-h-[1.25em]',
+        ]"
       >
         <template v-if="line.tone === 'burst'">
           <span class="burst-shimmer inline-flex flex-wrap justify-center tracking-wide">
@@ -290,7 +294,7 @@ onBeforeUnmount(() => {
         <span
           v-if="isTyping && idx === lines.length - 1"
           aria-hidden="true"
-          class="cursor-blink ml-0.5 inline-block h-3.5 w-1.5 bg-ice/80 align-middle"
+          class="cursor-blink ml-0.5 inline-block h-[1em] w-1.5 bg-ice/80 align-text-bottom"
         />
       </div>
     </div>
@@ -322,7 +326,7 @@ onBeforeUnmount(() => {
           autocapitalize="none"
           spellcheck="false"
           :aria-label="awaitingSecret ? 'Passphrase input' : 'Terminal command input'"
-          :placeholder="awaitingSecret ? '  passphrase...' : '  command...'"
+          :placeholder="awaitingSecret ? '  passphrase...' : '  ketik di sini atau klik tombol...'"
           class="min-w-0 flex-1 bg-transparent py-1.5 text-base text-frost placeholder:text-muted/55 focus:outline-none sm:py-0.5 sm:text-sm"
           :class="inputValue.length === 0 ? 'caret-transparent' : 'caret-ice'"
         />
@@ -335,13 +339,13 @@ onBeforeUnmount(() => {
       aria-label="Quick commands"
     >
       <button
-        v-for="cmd in QUICK_COMMANDS"
-        :key="cmd"
+        v-for="item in QUICK_COMMANDS"
+        :key="item.cmd"
         type="button"
         class="inline-flex min-h-[36px] cursor-pointer items-center justify-center rounded border border-ice/25 bg-midnight/40 px-3 py-1.5 text-xs text-ice/90 transition-all duration-150 hover:border-ice/60 hover:bg-ice/10 hover:text-ice active:scale-[0.96] active:bg-ice/20 focus:outline-none focus-visible:border-ice focus-visible:ring-1 focus-visible:ring-ice/70 focus-visible:ring-offset-1 focus-visible:ring-offset-midnight sm:min-h-[32px] sm:px-2.5 sm:py-1"
-        @click="handleChip(cmd)"
+        @click="handleChip(item.label)"
       >
-        [{{ cmd }}]
+        [{{ item.label }}]
       </button>
     </div>
   </div>

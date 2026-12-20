@@ -48,51 +48,79 @@ export const SECRET_BURST_LINE: TerminalLine = {
   text: '✦  *  ·  o  +  ★  access granted  ★  +  o  ·  *  ✦',
 }
 
-export const PROMPT_LABEL = 'guest@frostandyou:~$'
+export interface QuickCommandItem {
+  cmd: CommandName
+  label: string
+}
+
+export const PROMPT_LABEL = 'for-you@xmas:~$'
 export const SECRET_PROMPT_LABEL = 'passphrase >'
 
 export const BOOT_LINES: TerminalLine[] = [
-  { tone: 'system', text: '> connecting to frostandyou...' },
-  { tone: 'system', text: '> winter_mode: active' },
-  { tone: 'muted', text: '> tap a command below or type "help"' },
+  { tone: 'system', text: '> merry christmas, sayang!' },
+  { tone: 'system', text: '> i wrote a few notes for you here.' },
+  { tone: 'muted', text: '> tinggal klik tombol di bawah buat mulai ↓' },
 ]
 
-export const QUICK_COMMANDS: CommandName[] = [
-  'help',
-  'letter',
-  'memories',
-  'wish',
-  'secret',
-  'clear',
+export const QUICK_COMMANDS: QuickCommandItem[] = [
+  { cmd: 'help', label: 'panduan' },
+  { cmd: 'letter', label: 'surat' },
+  { cmd: 'memories', label: 'kenangan' },
+  { cmd: 'wish', label: 'harapan' },
+  { cmd: 'secret', label: 'rahasia' },
+  { cmd: 'clear', label: 'ulang' },
 ]
+
+export const COMMAND_ALIASES: Record<string, CommandName> = {
+  help: 'help',
+  panduan: 'help',
+  letter: 'letter',
+  surat: 'letter',
+  memories: 'memories',
+  kenangan: 'memories',
+  wish: 'wish',
+  harapan: 'wish',
+  secret: 'secret',
+  rahasia: 'secret',
+  clear: 'clear',
+  ulang: 'clear',
+}
 
 export const COMMANDS: Record<Exclude<CommandName, 'clear'>, CommandEntry> = {
   help: {
     name: 'help',
     summary: 'list available commands',
     lines: [
-      { tone: 'system', text: 'available commands:' },
-      { tone: 'text', tag: 'help', text: 'list available commands' },
-      { tone: 'text', tag: 'letter', text: 'read the main christmas letter' },
-      { tone: 'text', tag: 'memories', text: 'short notes from this year' },
-      { tone: 'text', tag: 'wish', text: 'a quiet wish for the year ahead' },
-      { tone: 'text', tag: 'secret', text: 'open the locked note' },
-      { tone: 'text', tag: 'clear', text: 'clear terminal output' },
+      { tone: 'system', text: 'menu yang bisa kamu buka:' },
+      { tone: 'text', tag: 'panduan', text: 'lihat daftar menu yang ada (panduan)' },
+      { tone: 'text', tag: 'surat', text: 'baca surat natal utama buat kamu (surat)' },
+      { tone: 'text', tag: 'kenangan', text: 'catatan kecil dari tahun ini (kenangan)' },
+      { tone: 'text', tag: 'harapan', text: 'harapan buat kamu di tahun depan (harapan)' },
+      { tone: 'text', tag: 'rahasia', text: 'buka pesan rahasia yang dikunci (rahasia)' },
+      { tone: 'text', tag: 'ulang', text: 'bersihin layar dari awal lagi (ulang)' },
     ],
   },
   letter: {
     name: 'letter',
     summary: 'read the main christmas letter',
     lines: [
-      { tone: 'highlight', text: '— dec 25, somewhere quiet —' },
+      { tone: 'highlight', text: '- dec 25, just for you, octa -' },
       { tone: 'blank', text: '' },
-      { tone: 'text', text: 'hey you,' },
-      { tone: 'text', text: 'selamat natal, ya. hopefully today feels gentle wherever you are.' },
-      { tone: 'text', text: 'this year had its heavy days, tapi somehow things felt softer just knowing you were part of it.' },
-      { tone: 'text', text: 'thank you for the small check-ins, the late laughs, and the quiet comfort you bring without even trying.' },
-      { tone: 'text', text: 'semoga desember ini kasih kamu ruang buat istirahat, hangat yang cukup, dan hati yang tenang.' },
+      { tone: 'text', text: 'hai cantikku, merry christmas yaa!' },
+      {
+        tone: 'text',
+        text: 'jujur, punya kamu di tahun ini tuh salah satu hadiah paling spesial di natalku kali ini. like, genuinely the best gift i could ask for.',
+      },
+      {
+        tone: 'text',
+        text: 'makasih banyak ya sayangku udah selalu ada—from all the random chats, late-night laughs, sampai cara kamu bikin hari-hari beratku kerasa jauh lebih ringan tanpa kamu sadari.',
+      },
+      {
+        tone: 'text',
+        text: 'semoga desember ini dan tahun-tahun ke depan ngasih kamu banyak tenang, hangat, dan semua hal baik yang kamu pantas dapetin.',
+      },
       { tone: 'blank', text: '' },
-      { tone: 'highlight', text: 'merry christmas. glad it was you this year.' },
+      { tone: 'highlight', text: "merry christmas, cintaku. so grateful it's you, octa." },
     ],
   },
   memories: {
@@ -129,7 +157,7 @@ export const COMMANDS: Record<Exclude<CommandName, 'clear'>, CommandEntry> = {
 
 export const UNKNOWN_COMMAND_LINE = (raw: string): TerminalLine => ({
   tone: 'error',
-  text: `command not found: ${raw}. type "help" to see options.`,
+  text: `command not found: ${raw}. type "panduan" or "help" to see options.`,
 })
 
 export const SECRET_CANCELLED_LINE: TerminalLine = {
@@ -139,5 +167,5 @@ export const SECRET_CANCELLED_LINE: TerminalLine = {
 
 export const SECRET_MISMATCH_LINES: TerminalLine[] = [
   { tone: 'error', text: '> not quite that one — the snow keeps its secret a little longer.' },
-  { tone: 'muted', text: `> ${SECRET_CONFIG.hint} (try "secret" again anytime.)` },
+  { tone: 'muted', text: `> ${SECRET_CONFIG.hint} (try "rahasia" / "secret" again anytime.)` },
 ]

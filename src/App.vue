@@ -15,7 +15,7 @@ const { soundEnabled, toggleSound } = useTerminalSound()
       <div class="terminal-crt pointer-events-none absolute inset-0 z-20" aria-hidden="true" />
 
       <header class="relative z-10 flex items-center justify-between gap-2 border-b border-ice-border px-3 py-1.5 text-xs select-none sm:px-4 sm:py-2 sm:text-sm">
-        <span class="min-w-0 truncate text-ice">frostandyou.sh — dec 25</span>
+        <span class="min-w-0 truncate text-ice">merry christmas, my prettiest girl</span>
         <div class="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <button
             type="button"
@@ -40,7 +40,7 @@ const { soundEnabled, toggleSound } = useTerminalSound()
       <div class="relative z-10 flex flex-col gap-3.5 p-3 sm:gap-5 sm:p-6">
         <section
           aria-label="ASCII Christmas tree"
-          class="flex min-h-[14rem] items-center justify-center rounded border border-ice/10 bg-midnight/30 px-2 py-4 sm:min-h-[21rem] sm:p-6"
+          class="flex min-h-[14rem] items-center justify-center rounded border border-ice/10 bg-midnight/30 px-1 py-4 sm:min-h-[21rem] sm:px-4 sm:py-5"
         >
           <AsciiTree />
         </section>
